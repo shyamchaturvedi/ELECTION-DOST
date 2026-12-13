@@ -1,0 +1,24 @@
+{
+  "form_name": "Shamaspur Bhikhari - Ghar Sampark Survey",
+  "language": "hi-IN",
+  "note": "Har sawal karyakarta ghar par puchhega. Mobile number tabhi save hoga jab OTP/WhatsApp se confirm ho. Bina 'haan' ke sampark nahi karenge.",
+  "fields": [
+    { "key": "karyakarta_name", "label": "Karyakarta ka naam", "type": "text", "required": true },
+    { "key": "house_no_mohalla", "label": "Ghar number / Mohalla", "type": "text", "required": true },
+    { "key": "contact_person_name", "label": "Sampark karne wale ka naam", "type": "text", "required": true },
+    { "key": "mobile", "label": "Mobile number (10 ank)", "type": "tel", "required": true, "pattern": "^[6-9][0-9]{9}$" },
+    { "key": "has_whatsapp", "label": "Is number par WhatsApp hai?", "type": "select", "options": ["Haan", "Nahi"], "required": true },
+    { "key": "consent_contact", "label": "Kya aap chunav sampark ke liye haan bolte hain?", "type": "checkbox", "required": true, "note": "Bina tick ke record save nahi hoga" },
+    { "key": "main_problem", "label": "Gaon ki sabse badi problem (ek chunein)", "type": "select", "required": true, "options": ["Sadak", "Peene ka paani", "Naali / safai", "Bijli", "Awas", "Ration", "Pension", "Naukri / rozgar", "Khet / sinchai", "Dusri (neeche likhein)"] },
+    { "key": "problem_detail", "label": "Problem ki detail (2 line me)", "type": "textarea", "required": false },
+    { "key": "want_meeting", "label": "Ummeedwar se milna / sabha me aana chahte hain?", "type": "select", "options": ["Haan", "Nahi", "Pata nahi"], "required": false },
+    { "key": "followup_needed", "label": "Kaam ka follow-up chahiye? (hana to ticket banega)", "type": "select", "options": ["Haan - ticket banao", "Nahi"], "required": false },
+    { "key": "note", "label": "Kuch aur baat", "type": "textarea", "required": false }
+  ],
+  "rules": [
+    "Aadhaar number kabhi mat lo",
+    "Mobile par WhatsApp OTP bhejkar confirm karo, galat number save nahi hoga",
+    "Ek ghar = ek record. Dobara gaye to purana record update hoga, naya nahi banega",
+    "Jis vyakti ne mana kiya uska number dobara mat lo"
+  ]
+}

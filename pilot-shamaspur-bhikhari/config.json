@@ -1,0 +1,69 @@
+{
+  "pilot_name": "Shamaspur Bhikhari Panchayat Chunav Pilot",
+  "language": "hi-IN",
+  "village": {
+    "gp_name_official": "Shamaspur Bhikhari",
+    "gp_name_as_called_by_user": "Samaspur Bhikhari",
+    "gp_lgd_code": 61937,
+    "block_name": "Shamsabad",
+    "block_lgd_code": 1102,
+    "tehsil_name": "Kaimganj",
+    "district_name": "Farrukhabad",
+    "district_lgd_code": 141,
+    "state_name": "Uttar Pradesh",
+    "census2011_village_code": 145936,
+    "area_hectares_2011": 210.83,
+    "households_2011": 326,
+    "population_2011": 1720,
+    "male_2011": 949,
+    "female_2011": 771,
+    "literacy_rate_2011": 78.28,
+    "source_gp_list": "NIC Farrukhabad Shamsabad GP list PDF Sr.30 (61937 Shamaspur Bhikhari)",
+    "source_population": "Census 2011, village code 145936"
+  },
+  "candidate": {
+    "name_as_given_by_user": "GANTHE TIWARI",
+    "name_display": "Ganthe Tiwari",
+    "name_spelling_note": "Jaise user ne likha waisa hi rakha hai — sahi spelling confirm karna baki hai",
+    "photo": "pending - ummeedwar ki photo chahiye",
+    "party_or_symbol": "pending - party/chunav nishan nahi bataya gaya",
+    "election_type": "gram_pradhan",
+    "election_type_label": "Gram Panchayat Chunav (Pradhan)",
+    "symbol_name": "",
+    "symbol_status": "pending",
+    "area": { "district": "Farrukhabad", "block": "Shamsabad", "gp": "Shamaspur Bhikhari", "gp_lgd_code": 61937, "assembly": "192-Kaimganj", "parliament": "Farrukhabad Lok Sabha" },
+    "promises_as_given": "RCC ROAD, PARK, 10K IN GIRL MARRIAGE, NEEDY FAMILY TO ALL IN GRAM PANCHAYAT ETC.",
+    "promises_hindi": [
+      "Gaon me RCC sadak banna",
+      "Park banna",
+      "Needy parivaro ki ladkiyon ki shaadi me Rs 10,000 ki madad",
+      "Gram Panchayat me sabhi zarooratmand (needy) parivaro ki madad aur sab logo ke liye suvidha"
+    ]
+  },
+  "neighbour_gp": {
+    "gp_name_official": "Roshnabad",
+    "gp_lgd_code": 61933,
+    "census2011_village_code": 145938,
+    "households_2011": 587,
+    "population_2011": 3185,
+    "pin_code": 209745
+  },
+  "status": {
+    "gp_master_data": "ready",
+    "census_2011_data": "ready",
+    "latest_voter_list": "pending - ECI se booth-wise download karna hai",
+    "karyakarta_list": "pending - ground team se lena hai",
+    "candidate_profile": "naam + vaade mil gaye (Ganthe Tiwari — RCC road, park, ladki shaadi me 10K, needy family madad); photo + party/nishan + naam ki spelling confirm karna baki hai",
+    "whatsapp_number_approval": "pending - Meta/BSP apply karna hai",
+    "fb_insta_business_login": "pending - ummeedwar ka login chahiye"
+  },
+  "modules_pilot": [
+    "whatsapp_broadcast_and_chatbot",
+    "worker_survey_form",
+    "complaint_ticket",
+    "poster_with_qr",
+    "daily_report",
+    "comment_dm_reply",
+    "meta_ads_radius_later"
+  ]
+}

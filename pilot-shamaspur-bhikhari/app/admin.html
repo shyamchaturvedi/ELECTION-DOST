@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Panel — Shamaspur Bhikhari</title>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f3f6fb;color:#17233b}
+  header{background:#1e3a5f;color:#fff;padding:16px} header h1{font-size:20px;margin:0} header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .stat{background:#eef4ff;border-radius:12px;padding:12px;text-align:center} .stat b{display:block;font-size:24px}
+  table{width:100%;border-collapse:collapse;font-size:14px} th,td{border-bottom:1px solid #e2e8f0;padding:8px;text-align:left}
+  .barwrap{background:#e2e8f0;border-radius:8px;height:14px;overflow:hidden;margin:4px 0 10px} .bar{background:#15803d;height:100%}
+  textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px}
+  .hint{font-size:12px;color:#5b6b82} a.nav{color:#1e3a5f;font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>Admin Panel — Shamaspur Bhikhari</h1><p>Ummeedwar: Ganthe Tiwari | Shamsabad, Farrukhabad (GP 61937) <span id="mode"></span></p></header>
+<main>
+  <p><a class="nav" href="index.html">← Survey App</a> | <a class="nav" href="agency.html">Agency Panel →</a> | <a class="nav" href="/react/">✨ Naya React UI →</a></p>
+
+  <div class="card" id="accountCard"><h3 style="margin-top:0">👤 Ummeedwar Account</h3><div id="accountBody"><p class="hint">Loading…</p></div></div>
+
+  <div class="card"><div class="grid">
+    <div class="stat"><span class="hint">Kul Survey Entry</span><b id="sTotal">0</b></div>
+    <div class="stat"><span class="hint">Haan Wale (Opt-in)</span><b id="sOptin">0</b></div>
+    <div class="stat"><span class="hint">WhatsApp Number</span><b id="sWa">0</b></div>
+    <div class="stat"><span class="hint">326 Ghar (Census) me %</span><b id="sPct">0%</b></div>
+  </div></div>
+  <div class="card"><h3 style="margin-top:0">Gaon ki Sabse Badi Problem</h3><div id="problems"><p class="hint">Survey entry aate hi yahan dikhega.</p></div></div>
+  <div class="card"><h3 style="margin-top:0">🤖 AI Report (Report Agent — server se)</h3><textarea id="report" rows="8" readonly></textarea>
+  <p class="hint">Report Agent server par banta hai. Asal me ye roz raat WhatsApp par jayegi (number approval ke baad).</p></div>
+  <div class="card"><h3 style="margin-top:0">🎫 Shikayat Tickets (Ticket Agent — auto bante hain)</h3><div id="tickets"><p class="hint">Loading…</p></div></div>
+  <div class="card"><h3 style="margin-top:0">✍️ Ready Post (Content Agent)</h3>
+    <label class="hint">Topic chunein:</label>
+    <select id="topic" style="padding:8px;border-radius:8px;border:1px solid #cbd5e1" onchange="loadContent()">
+      <option value="sadak">RCC Sadak</option><option value="park">Park</option><option value="shaadi">Ladkiyon ki shaadi me ₹10,000</option><option value="needy">Needy parivar madad</option><option value="general">Samanya baithak</option>
+    </select>
+    <p class="hint"><b>WhatsApp par bhejne ke liye:</b></p><textarea id="contentWa" rows="5" readonly></textarea>
+    <p class="hint"><b>Facebook par:</b></p><textarea id="contentFb" rows="3" readonly></textarea></div>
+  <div class="card"><h3 style="margin-top:0">👥 Karyakarta Leaderboard + Export</h3><div id="workers"><p class="hint">Loading…</p></div>
+  <p><a class="nav" href="/api/export/surveys.csv?gp=61937">⬇ Saari Survey CSV Download Karo</a> &nbsp;|&nbsp; <a class="nav" href="/api/backup">⬇ Poora Backup (JSON)</a></p></div>
+  <div class="card"><h3 style="margin-top:0">Saari Entries</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>Naam</th><th>Mobile</th><th>Ghar/Mohalla</th><th>Problem</th><th>WhatsApp</th><th>Karyakarta</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="6" class="hint">Loading…</td></tr></tbody></table></div></div>
+  <div class="card"><h3 style="margin-top:0">🖼️ Poster Download (Content Factory)</h3>
+    <p class="hint">Ganthe Tiwari ke naam-vaado wala poster (SVG — print/design tool me khulega, QR yahan backend live hone par judenga):</p>
+    <p><a class="nav" href="/api/poster.svg?topic=RCC%20Sadak" download="poster-shamaspur.svg" style="font-size:17px">⬇ Poster Download Karo</a></p>
+    <button onclick="electionDay()" style="background:#15803d;color:#fff;border:0;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer">🗳️ Election Day Taiyaari Dekho</button>
+    <pre id="electionOut" style="white-space:pre-wrap;font-size:13px"></pre></div>
+  <div class="card"><h3 style="margin-top:0">WhatsApp Broadcast</h3>
+    <p>⏳ Number approval baki hai. Approval ke baad yahin se opt-in walo ko template message jayega.</p></div>
+</main>
+<script>
+const KEY='shamaspur_surveys_v1';
+const GP=+(localStorage.getItem('candidate_gp')||61937);
+const HOUSEHOLD={61937:326,61933:587};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+(async()=>{
+  let d=[], serverOk=false;
+  try{ const r=await fetch('/api/surveys?gp='+GP); if(r.ok){d=await r.json(); serverOk=true;} }catch(e){}
+  if(!serverOk) d=JSON.parse(localStorage.getItem(KEY)||'[]');
+  document.getElementById('mode').textContent = serverOk ? '🟢 Server live' : '🟡 Local mode';
+  const optin=d.filter(x=>x.consent), wa=d.filter(x=>(x.hasWhatsapp===true||x.hasWa==='haan'));
+  sTotal.textContent=d.length; sOptin.textContent=optin.length; sWa.textContent=wa.length;
+  sPct.textContent=(d.length?Math.min(100,Math.round(d.length/(HOUSEHOLD[GP]||326)*100)):0)+'%';
+  const counts={}; d.forEach(x=>counts[x.problem]=(counts[x.problem]||0)+1);
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  if(top.length){ const max=top[0][1]; problems.innerHTML=top.map(([p,c])=>`<div><b>${esc(p)}</b> — ${c} baar<div class="barwrap"><div class="bar" style="width:${Math.round(c/max*100)}%"></div></div></div>`).join(''); }
+  if(d.length){
+    rows.innerHTML=d.slice().reverse().map(x=>`<tr><td>${esc(x.person)}</td><td>${esc(x.mobile)}</td><td>${esc(x.house)}</td><td>${esc(x.problem)}</td><td>${(x.hasWhatsapp===true||x.hasWa==='haan')?'Haan':'Nahi'}</td><td>${esc(x.worker)}</td></tr>`).join('');
+    report.value=`Namaste 🙏 Shamaspur Bhikhari — aaj ki report\n• Kul survey: ${d.length} ghar\n• Haan wale (sampark ke liye): ${optin.length}\n• WhatsApp number: ${wa.length}\n• Sabse badi problem: ${top.length?top[0][0]+' ('+top[0][1]+' baar)':'—'}\nKal aur ghar cover karenge.`;
+  } else report.value='Abhi koi survey entry nahi hai. Survey App se pehli entries aate hi report banegi.';
+  // Report Agent + Ticket Agent + Content Agent (server se)
+  try{
+    const rep = await (await fetch('/api/report?gp='+GP)).json();
+    if(rep.report) report.value = rep.report;
+    const tk = await (await fetch('/api/tickets?gp='+GP)).json();
+    tickets.innerHTML = tk.length ? tk.slice().reverse().map(t=>`<div style="border-top:1px solid #e2e8f0;padding:8px 0"><b>${esc(t.id)}</b> • ${esc(t.title)}<br><span class="hint">${esc(t.status)} | ${esc(t.person)} ${esc(t.mobile)} | ${esc(t.house)}</span> <button onclick="ticketStatus('${esc(t.id)}','in_progress')" style="padding:4px 8px;border-radius:6px;border:1px solid #94a3b8;background:#fff;cursor:pointer">Kaam Shuru</button> <button onclick="ticketStatus('${esc(t.id)}','done')" style="padding:4px 8px;border-radius:6px;border:1px solid #94a3b8;background:#dcfce7;cursor:pointer">Ho Gaya ✓</button></div>`).join('') : '<p class="hint">Abhi koi ticket nahi. Survey aate hi Ticket Agent khud bana dega.</p>';
+    const wk = await (await fetch('/api/workers?gp='+GP)).json();
+    workers.innerHTML = wk.length ? wk.map((w,i)=>`<div style="border-top:1px solid #e2e8f0;padding:6px 0">${i+1}. <b>${esc(w.worker)}</b> — ${w.entries} entries</div>`).join('') : '<p class="hint">Abhi koi karyakarta entry nahi.</p>';
+  }catch(e){ tickets.innerHTML='<p class="hint">Server band hai — pehle node server/server.js chalao, tab agents chalenge.</p>'; const w=document.getElementById('workers'); if(w) w.innerHTML='<p class="hint">Server band hai.</p>'; }
+})();
+async function ticketStatus(id,status){
+  try{ await fetch('/api/tickets/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,status})}); location.reload(); }
+  catch(e){ alert('Server band hai'); }
+}
+async function loadContent(){
+  const topic=document.getElementById('topic').value;
+  try{ const c=await (await fetch('/api/content?topic='+topic)).json();
+    document.getElementById('contentWa').value=c.whatsapp||'';
+    document.getElementById('contentFb').value=c.facebook||'';
+  }catch(e){ document.getElementById('contentWa').value='Server band hai — Content Agent ke liye server chalao.'; }
+}
+loadContent();
+async function electionDay(){
+  const out=document.getElementById('electionOut');
+  try{ const r=await (await fetch('/api/election-day?gp='+GP)).json();
+    out.textContent='Coverage abhi: '+r.coveragePercent+'% ('+r.surveyDone+' survey)\n\nChecklist:\n'+r.checklist.map(c=>'• '+c).join('\n')+'\n\nVote reminder text:\n'+r.templates.voteReminder;
+  }catch(e){ out.textContent='Server band hai — pehle server chalao.'; }
+}
+</script>
+<script>
+// ---- Ummeedwar Account: khud register/login + apne karyakarta add karo ----
+const esc2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const token=()=>localStorage.getItem('candidate_token')||'';
+async function renderAccount(){
+  const body=document.getElementById('accountBody');
+  let me=null;
+  if(token()){ try{ const r=await fetch('/api/auth/candidate/me',{headers:{Authorization:'Bearer '+token()}}); if(r.ok) me=(await r.json()).candidate; }catch(e){} }
+  if(!me){
+    localStorage.removeItem('candidate_token');
+    body.innerHTML=`
+      <p class="hint">Pehli baar? Neeche account banao. Phir login karke apne karyakarta add karo.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
+        <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px">
+          <b>🆕 Naya Account Banao</b>
+          <label class="hint">Ummeedwar ka naam</label><input id="regName" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px" placeholder="Ej. Ganthe Tiwari">
+          <label class="hint">Mobile number</label><input id="regMobile" maxlength="10" inputmode="numeric" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px" placeholder="98XXXXXXXX">
+          <label class="hint">PIN (4-6 ank apna rakho)</label><input id="regPin" maxlength="6" inputmode="numeric" type="password" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px" placeholder="****">
+          <label class="hint">Apni Gram Panchayat</label>
+          <select id="regGp" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"><option value="61937">Shamaspur Bhikhari</option><option value="61933">Roshnabad</option></select>
+          <button onclick="doRegister()" style="margin-top:10px;background:#15803d;color:#fff;border:0;padding:11px;border-radius:9px;font-weight:700;cursor:pointer;width:100%">Account Banao ✓</button>
+        </div>
+        <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px">
+          <b>🔐 Login Karo</b>
+          <label class="hint">Mobile number</label><input id="loginMobile" maxlength="10" inputmode="numeric" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px" placeholder="98XXXXXXXX">
+          <label class="hint">PIN</label><input id="loginPin" maxlength="6" inputmode="numeric" type="password" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px" placeholder="****">
+          <button onclick="doLogin()" style="margin-top:10px;background:#1e3a5f;color:#fff;border:0;padding:11px;border-radius:9px;font-weight:700;cursor:pointer;width:100%">Login Karo →</button>
+        </div>
+      </div>`;
+    return;
+  }
+  localStorage.setItem('candidate_gp', me.gpLgdCode);
+  body.innerHTML=`
+    <p>✅ Login hai: <b>${esc2(me.name)}</b> (${esc2(me.mobile)}) • Gaon: <b>${esc2(me.gpName)}</b>
+    <button onclick="doLogout()" style="float:right;padding:6px 10px;border-radius:8px;border:1px solid #94a3b8;background:#fff;cursor:pointer">Logout</button></p>
+    <h4 style="margin-bottom:4px">👥 Apna Karyakarta Add Karo</h4>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px">
+      <input id="wName" placeholder="Karyakarta ka naam" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px">
+      <input id="wMobile" maxlength="10" inputmode="numeric" placeholder="Mobile (10 ank)" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px">
+      <input id="wMohalla" placeholder="Mohalla" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px">
+      <select id="wWa" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px"><option value="haan">WhatsApp hai</option><option value="nahi">WhatsApp nahi</option></select>
+      <label style="font-size:13px"><input type="checkbox" id="wConsent" style="width:auto"> Uski haan li hai *</label>
+    </div>
+    <button onclick="addWorker()" style="margin-top:10px;background:#15803d;color:#fff;border:0;padding:11px 16px;border-radius:9px;font-weight:700;cursor:pointer">Karyakarta Add Karo ✓</button>
+    <p id="workerMsg" class="hint"></p>
+    <h4 style="margin-bottom:4px">Mere Karyakarta</h4><div id="myWorkers"><p class="hint">Loading…</p></div>`;
+  loadMyWorkers(me);
+}
+async function loadMyWorkers(me){
+  try{ const r=await fetch('/api/workers/list?gp='+me.gpLgdCode); const list=await r.json();
+    document.getElementById('myWorkers').innerHTML=list.length?list.map(w=>`<div style="border-top:1px solid #e2e8f0;padding:6px 0"><b>${esc2(w.name)}</b> • ${esc2(w.mobile)} <span class="hint">${esc2(w.mohalla||'')}</span></div>`).join(''):'<p class="hint">Abhi koi karyakarta nahi juda. Upar se pehla add karo.</p>';
+  }catch(e){ document.getElementById('myWorkers').innerHTML='<p class="hint">Server band hai.</p>'; }
+}
+async function doRegister(){
+  const body={name:document.getElementById('regName').value.trim(),mobile:document.getElementById('regMobile').value.trim(),pin:document.getElementById('regPin').value.trim(),gpLgdCode:+document.getElementById('regGp').value};
+  const r=await fetch('/api/auth/candidate/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json(); alert(r.ok?('Account ban gaya ✅ Ab wahi mobile+PIN se login karo'):j.error);
+}
+async function doLogin(){
+  const body={mobile:document.getElementById('loginMobile').value.trim(),pin:document.getElementById('loginPin').value.trim()};
+  const r=await fetch('/api/auth/candidate/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!r.ok) return alert(j.error||'Login fail');
+  localStorage.setItem('candidate_token',j.token); localStorage.setItem('candidate_gp',j.candidate.gpLgdCode);
+  alert('Login ho gaya ✅ Namaste '+j.candidate.name);
+  location.reload();
+}
+function doLogout(){ localStorage.removeItem('candidate_token'); localStorage.removeItem('candidate_gp'); location.reload(); }
+async function addWorker(){
+  const msg=document.getElementById('workerMsg');
+  if(!document.getElementById('wConsent').checked) return alert('Pehle karyakarta ki haan tick karo');
+  const row={name:document.getElementById('wName').value.trim(),mobile:document.getElementById('wMobile').value.trim(),hasWhatsapp:document.getElementById('wWa').value,mohalla:document.getElementById('wMohalla').value.trim(),consent:'haan'};
+  const gp=+(localStorage.getItem('candidate_gp')||61937);
+  const r=await fetch('/api/workers/import',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token()},body:JSON.stringify({gpLgdCode:gp,rows:[row]})});
+  const j=await r.json();
+  if(!r.ok) return alert(j.error||'Add nahi hua');
+  msg.textContent = j.added?('✅ '+(j.added)+' karyakarta jud gaya'):(j.rejected&&j.rejected[0]?('❌ '+j.rejected[0].error):'Pehle se juda hai');
+  if(j.added){ document.getElementById('wName').value='';document.getElementById('wMobile').value='';document.getElementById('wMohalla').value='';document.getElementById('wConsent').checked=false; renderAccount(); }
+}
+renderAccount();
+</script>
+</body>
+</html>

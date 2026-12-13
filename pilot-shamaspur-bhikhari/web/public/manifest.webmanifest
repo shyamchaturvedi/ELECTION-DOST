@@ -1,0 +1,14 @@
+{
+  "name": "ChunavSetu — Shamaspur Bhikhari",
+  "short_name": "ChunavSetu",
+  "description": "Agency Panel, Ummeedwar Panel, Karyakarta App aur Janta App — ek hi web app me",
+  "start_url": "/react/",
+  "scope": "/react/",
+  "display": "standalone",
+  "background_color": "#14532d",
+  "theme_color": "#14532d",
+  "lang": "hi-IN",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

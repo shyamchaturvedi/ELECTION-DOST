@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shamaspur Bhikhari — Karyakarta Survey App</title>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f3f6fb;color:#17233b}
+  header{background:#14532d;color:#fff;padding:16px} header h1{font-size:20px;margin:0} header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  main{max-width:640px;margin:0 auto;padding:16px}
+  .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+  label{display:block;font-weight:600;margin:12px 0 5px;font-size:14px}
+  input,select,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
+  button{width:100%;padding:14px;border:0;border-radius:12px;background:#15803d;color:#fff;font-size:17px;font-weight:700;margin-top:16px;cursor:pointer}
+  .hint{font-size:12px;color:#5b6b82}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center} .stats b{display:block;font-size:22px}
+  .entry{border-top:1px solid #e2e8f0;padding:10px 0;font-size:14px}
+  #mode{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;background:#fef3c7}
+  a.nav{color:#14532d;font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>🙏 Shamaspur Bhikhari — Survey App</h1><p>Shamsabad Block, Farrukhabad | GP Code 61937 | Ummeedwar: Ganthe Tiwari</p></header>
+<main>
+  <p><a class="nav" href="admin.html">Admin Panel →</a> | <a class="nav" href="agency.html">Agency Panel →</a> <span id="mode">server se jud raha hai…</span></p>
+  <div class="card"><div class="stats">
+    <div><span class="hint">Kul Entry</span><b id="stTotal">0</b></div>
+    <div><span class="hint">Haan (Opt-in)</span><b id="stOptin">0</b></div>
+    <div><span class="hint">WhatsApp Wale</span><b id="stWa">0</b></div>
+  </div></div>
+
+  <form class="card" id="surveyForm">
+    <h2 style="margin-top:0;font-size:18px">Ghar Sampark Survey</h2>
+    <label>Karyakarta ka naam *</label><input id="worker" required placeholder="Apna naam likhein">
+    <label>Ghar number / Mohalla *</label><input id="house" required placeholder="Ej. 12, purvi mohalla">
+    <label>Sampark karne wale ka naam *</label><input id="person" required placeholder="Ghar wale ka naam">
+    <label>Mobile number (10 ank) *</label><input id="mobile" required inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX">
+    <label>Is number par WhatsApp hai?</label>
+    <select id="hasWa"><option value="haan">Haan</option><option value="nahi">Nahi</option></select>
+    <label><input type="checkbox" id="consent" style="width:auto"> Main sampark ke liye haan bolta/bolti hoon *</label>
+    <p class="hint">Bina haan ke record save nahi hoga. Aadhaar kabhi mat lo.</p>
+    <label>Sabse badi problem *</label>
+    <select id="problem" required><option value="">Chunein</option><option>Sadak</option><option>Peene ka paani</option><option>Naali / safai</option><option>Bijli</option><option>Awas</option><option>Ration</option><option>Pension</option><option>Naukri / rozgar</option><option>Khet / sinchai</option><option>Dusri</option></select>
+    <label>Problem ki detail</label><textarea id="detail" rows="2"></textarea>
+    <label>Ummeedwar se milna / sabha me aana chahte hain?</label>
+    <select id="meeting"><option>Pata nahi</option><option>Haan</option><option>Nahi</option></select>
+    <button type="submit">Save Karo ✓</button>
+  </form>
+
+  <div class="card"><h3 style="margin-top:0">Aaj ki Entries</h3><div id="entryList"><p class="hint">Loading…</p></div></div>
+  <p class="hint">Server chal raha ho to data server par save hoga aur <b>Ticket Agent turant shikayat ticket bana dega</b> (sab phone sync). Server band ho to isi browser me save hoga.</p>
+</main>
+<script>
+const KEY='shamaspur_surveys_v1', GP=61937;
+let serverOk=false, entries=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){
+  try{ const r=await fetch('/api/surveys?gp='+GP); if(!r.ok) throw 0; entries=await r.json(); serverOk=true; }
+  catch{ entries=JSON.parse(localStorage.getItem(KEY)||'[]'); }
+  $('mode').textContent = serverOk ? '🟢 Server live — data sabko dikhega' : '🟡 Offline (local) mode';
+  render();
+}
+function render(){
+  $('stTotal').textContent=entries.length;
+  $('stOptin').textContent=entries.filter(x=>x.consent).length;
+  $('stWa').textContent=entries.filter(x=>(x.hasWhatsapp===true||x.hasWa==='haan')).length;
+  $('entryList').innerHTML = entries.length ? entries.slice().reverse().map(x=>`<div class="entry"><b>${esc(x.person)}</b> • ${esc(x.mobile)}<br><span class="hint">${esc(x.house)} | ${esc(x.problem)} | ${esc(x.worker)}</span></div>`).join('') : '<p class="hint">Abhi koi entry nahi hai.</p>';
+}
+$('surveyForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const mobile=$('mobile').value.trim();
+  if(!/^[6-9][0-9]{9}$/.test(mobile)) return alert('Sahi 10 ank ka mobile number dalo');
+  if(!$('consent').checked) return alert('Pehle haan (consent) tick karo');
+  const entry={gpLgdCode:GP,worker:$('worker').value.trim(),house:$('house').value.trim(),person:$('person').value.trim(),mobile,hasWhatsapp:$('hasWa').value==='haan',consent:true,problem:$('problem').value,detail:$('detail').value.trim(),meeting:$('meeting').value,createdAt:new Date().toISOString()};
+  if(serverOk){
+    const r=await fetch('/api/surveys',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify([entry])});
+    const res=await r.json();
+    if(res.rejected && res.rejected.length) return alert('Server ne roka: '+res.rejected[0].error);
+    await load();
+  } else {
+    entries.push(entry); localStorage.setItem(KEY,JSON.stringify(entries)); render();
+  }
+  alert('Save ho gaya! Dhanyavaad 🙏');
+  const w=$('worker').value; e.target.reset(); $('worker').value=w;
+});
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agency Panel — Chunav Agency</title>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;margin:0;background:#111827;color:#e5e7eb}
+  header{background:#7c2d12;color:#fff;padding:16px} header h1{font-size:20px;margin:0} header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  main{max-width:960px;margin:0 auto;padding:16px}
+  .card{background:#1f2937;border-radius:14px;padding:16px;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .client{background:#111827;border:1px solid #374151;border-radius:12px;padding:14px} .client h3{margin:0 0 6px;font-size:16px}
+  .tag{display:inline-block;font-size:12px;padding:3px 8px;border-radius:999px;background:#065f46;color:#fff}
+  .tag.wait{background:#92400e} .hint{font-size:12px;color:#9ca3af}
+  button{background:#ea580c;color:#fff;border:0;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+  a.nav{color:#fdba74;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:14px} th,td{border-bottom:1px solid #374151;padding:8px;text-align:left}
+</style>
+</head>
+<body>
+<header><h1>Agency Panel — Team Control</h1><p>Ek login se saare client <span id="mode"></span></p></header>
+<main>
+  <p><a class="nav" href="index.html">Survey App</a> | <a class="nav" href="admin.html">Admin Panel (Shamaspur)</a> | <a class="nav" href="/react/">✨ Naya React UI →</a></p>
+  <div class="card"><h3 style="margin-top:0">Wallet (Demo)</h3>
+    <p>Balance: <b id="balance" style="font-size:22px">₹0</b> <span class="hint">(asal me Razorpay top-up judte hi UPI/Card chalega)</span></p>
+    <button onclick="topup(1000)">+ ₹1,000 Top-up (Demo)</button> <button onclick="topup(5000)">+ ₹5,000 Top-up (Demo)</button>
+    <p class="hint">Wallet se katega: WhatsApp message + AI + software. Ads ka paisa seedha Meta/Google ko.</p></div>
+
+  <div class="card"><h3 style="margin-top:0">Clients</h3><div class="grid">
+    <div class="client"><span class="tag">LIVE PILOT</span><h3>Shamaspur Bhikhari</h3>
+      <p class="hint">Farrukhabad • Shamsabad • GP 61937<br>Survey entries: <b id="cSham">0</b></p>
+      <a class="nav" href="admin.html">Iska Admin Panel →</a></div>
+    <div class="client"><span class="tag wait">READY — baad me</span><h3>Roshnabad</h3>
+      <p class="hint">Farrukhabad • Shamsabad • GP 61933<br>587 ghar (Census 2011) • Entries: <b id="cRosh">0</b></p></div>
+    <div class="client"><span class="tag wait">COMING</span><h3>Gorakhpur Pilot</h3>
+      <p class="hint">1,354 GP master data ready hai<br>Pehla gaon chunna baki hai</p></div>
+    <div class="client"><span class="tag wait">PIPELINE</span><h3>Farrukhabad baaki GP</h3>
+      <p class="hint">594 GP master data ready<br>Pilot jeetne ke baad block-wise badhenge</p></div>
+  </div></div>
+
+  <div class="card"><h3 style="margin-top:0">🤖 AI Agents — Master Control</h3>
+    <p class="hint">Ticket, Report, Content, Follow-up aur Insight agents ABHI chalte hain (local rules). Comment/WhatsApp/Ads/Rumor agents API approval aate hi LIVE honge — board par saaf dikhega.</p>
+    <button onclick="runAgents()">▶ Saare Agents Chalao (Run All)</button>
+    <p id="agentLog" style="white-space:pre-wrap;font-size:13px;margin-top:10px"></p>
+    <div id="agentBoard"><p class="hint">Loading agents…</p></div></div>
+
+  <div class="card"><h3 style="margin-top:0">🧪 Live Demo — Saare Bots Test Karo</h3>
+    <p class="hint">Demo data bharte hi Ticket/Report/Follow-up agents asal data पर chalenge. Comment/WhatsApp/Rumor/Ads bots simulation me test honge (asal API approval ke baad LIVE). Demo saaf bhi kar sakte ho.</p>
+    <button onclick="demoSeed()">1. Demo Data Bharo + Agents Chalao</button>
+    <button onclick="simTest('simulate-comment',{text:'Ye sadak kab banegi? Bahut kharab haal hai!'})">2. Comment Agent Test</button>
+    <button onclick="simTest('simulate-whatsapp',{text:'Mujhe sabha ki jaankari chahiye'})">3. WhatsApp Bot Test</button>
+    <button onclick="simTest('simulate-rumor',{text:'Suna hai neta ji ne paisa kha liya, viral ho raha hai!'})">4. Rumor Agent Test</button>
+    <button onclick="adsTest()">5. Ads Agent Test (₹10,000 plan)</button>
+    <button onclick="boothTest()">6. Booth Agent (Coverage)</button>
+    <button onclick="callTest()">7. Calling Bot Test (AI Voice)</button>
+    <button onclick="demoClear()" style="background:#374151">Demo Data Saaf Karo</button>
+    <pre id="simOut" style="white-space:pre-wrap;font-size:13px;background:#111827;padding:12px;border-radius:10px;overflow-x:auto"></pre></div>
+
+  <div class="card"><h3 style="margin-top:0">📋 Complete Project — 16 Module Status</h3><div id="moduleBoard"><p class="hint">Loading…</p></div></div>
+
+  <div class="card"><h3 style="margin-top:0">🏕️ Ground Taiyaari (Shamaspur Bhikhari)</h3><div id="groundBoard"><p class="hint">Loading…</p></div>
+  <p class="hint">Voter CSV format: <b>name,house_no,epic</b> · Karyakarta: naam, mobile (haan ke saath). Detail: `ground/GROUND_CHECKLIST.md`</p></div>
+
+  <div class="card"><h3 style="margin-top:0">Team Kaam Board</h3>
+    <table><thead><tr><th>Kaam</th><th>Client</th><th>Status</th></tr></thead><tbody>
+      <tr><td>Ghar survey (App se)</td><td>Shamaspur Bhikhari</td><td>🟢 Shuru ho sakta hai</td></tr>
+      <tr><td>Latest voter list lao</td><td>Shamaspur Bhikhari</td><td>⏳ ECI download baki</td></tr>
+      <tr><td>WhatsApp number approval</td><td>Sab clients</td><td>⏳ Meta/BSP apply baki</td></tr>
+      <tr><td>Ummeedwar photo + vaade</td><td>Shamaspur Bhikhari</td><td>⏳ Ground se lena hai</td></tr>
+      <tr><td>Poster printing (QR wala)</td><td>Shamaspur Bhikhari</td><td>⏳ Text ready, photo baki</td></tr>
+    </tbody></table></div>
+</main>
+<script>
+let bal=0, serverOk=false;
+async function initWallet(){
+  try{ const r=await fetch('/api/wallet'); if(r.ok){bal=(await r.json()).balance; serverOk=true;} }catch(e){}
+  if(!serverOk) bal=+(localStorage.getItem('agency_wallet_demo')||0);
+  document.getElementById('balance').textContent='₹'+bal;
+  document.getElementById('mode').textContent = serverOk ? '🟢 Server live' : '🟡 Local mode';
+}
+async function topup(a){
+  if(serverOk){ const pin=prompt('Admin PIN (server par laga hai to dalo, nahi to khaali chhodo):')||''; const r=await fetch('/api/wallet/topup',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Pin':pin},body:JSON.stringify({amount:a})}); const j=await r.json(); if(!r.ok){alert(j.error||'Top-up fail');return;} bal=j.balance; }
+  else { bal+=a; localStorage.setItem('agency_wallet_demo',bal); }
+  document.getElementById('balance').textContent='₹'+bal;
+}
+async function renderAgents(){
+  const box=document.getElementById('agentBoard');
+  try{
+    const s=await (await fetch('/api/agents/status')).json();
+    box.innerHTML=s.agents.map(a=>`<div style="border-top:1px solid #374151;padding:8px 0"><b>${a.on?'🟢':'⚪'} ${a.name}</b> <span class="hint">(${a.mode})</span><br><span class="hint">${a.kaam} • Kaam kiya: ${a.done}</span></div>`).join('')
+      + `<p class="hint">Aakhri run: ${s.lastAgentRun||'abhi nahi hua'} • Kul tickets: ${s.totalTickets} (khule: ${s.openTickets})</p>`;
+  }catch(e){ box.innerHTML='<p class="hint">Server band hai — agents ke liye node server/server.js chalao.</p>'; }
+}
+async function simOut(txt){ document.getElementById('simOut').textContent = typeof txt==='string'?txt:JSON.stringify(txt,null,2); }
+async function demoSeed(){
+  try{ const r=await (await fetch('/api/agents/demo-seed',{method:'POST'})).json();
+    simOut('DEMO DATA BHAR GAYA ✅\nEntries added: '+r.added+'\nTickets bane: '+r.ticketsCreated+'\n\nAb Admin Panel me report/tickets dekho, ya neeche Run All chalao.');
+    renderAgents(); const log=document.getElementById('agentLog'); if(log) log.textContent='Demo chal gaya — tickets: '+r.ticketsCreated;
+  }catch(e){ simOut('Server band hai — pehle node server/server.js chalao.'); }
+}
+async function demoClear(){
+  try{ const r=await (await fetch('/api/agents/demo-clear',{method:'POST'})).json();
+    simOut('Demo saaf ho gaya ✅ Removed entries: '+r.removedSurveys); renderAgents();
+  }catch(e){ simOut('Server band hai.'); }
+}
+async function simTest(path,body){
+  try{ const r=await (await fetch('/api/agents/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json(); simOut(r); renderAgents(); }
+  catch(e){ simOut('Server band hai — pehle server chalao.'); }
+}
+async function callTest(){
+  try{ const r=await (await fetch('/api/agents/simulate-call',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({person:'Ramesh Ji',topic:'sabha',response:'haan, main aaunga'})})).json(); simOut(r); renderAgents(); }
+  catch(e){ simOut('Server band hai — pehle server chalao.'); }
+}
+async function adsTest(){
+  try{ const r=await (await fetch('/api/agents/ads-simulation?budget=10000')).json(); simOut(r); renderAgents(); }
+  catch(e){ simOut('Server band hai — pehle server chalao.'); }
+}
+async function boothTest(){
+  try{ const r=await (await fetch('/api/agents/booth-readiness?gp=61937')).json(); simOut(r); }
+  catch(e){ simOut('Server band hai — pehle server chalao.'); }
+}
+async function runAgents(){
+  const log=document.getElementById('agentLog');
+  try{
+    const r=await (await fetch('/api/agents/run',{method:'POST'})).json();
+    log.textContent='✅ Run ho gaya ('+r.ranAt+')\n'+(r.actions||[]).join('\n');
+    renderAgents();
+  }catch(e){ log.textContent='Server band hai — pehle server chalao.'; }
+}
+(async()=>{
+  try{ const g=await (await fetch('/api/ground?gp=61937')).json();
+    document.getElementById('groundBoard').innerHTML =
+      `<p>Voter import: <b>${g.votersImported}</b> · Karyakarta register: <b>${g.workersRegistered}</b> · Asal survey: <b>${g.realSurveysDone}</b> · Survey ke liye ready: <b>${g.readyForSurvey?'HAAN ✅':'NAHI — voter+worker baki'}</b></p>` +
+      g.checklist.map(c=>`<div>${c.done?'✅':'⬜'} ${c.item}</div>`).join('');
+  }catch(e){ document.getElementById('groundBoard').innerHTML='<p class="hint">Server band hai.</p>'; }
+  try{ const m=await (await fetch('/api/modules')).json();
+    document.getElementById('moduleBoard').innerHTML=m.modules.map(x=>`<div style="border-top:1px solid #374151;padding:6px 0"><b>${x.n}. ${x.name}</b> <span class="hint">[${x.status}] ${x.note}</span></div>`).join('');
+  }catch(e){ document.getElementById('moduleBoard').innerHTML='<p class="hint">Server band hai — pehle server chalao.</p>'; }
+  renderAgents();
+  await initWallet();
+  let sham=0, rosh=0;
+  try{ sham=(await (await fetch('/api/surveys?gp=61937')).json()).length; rosh=(await (await fetch('/api/surveys?gp=61933')).json()).length; }
+  catch(e){ const d=JSON.parse(localStorage.getItem('shamaspur_surveys_v1')||'[]'); sham=d.length; }
+  document.getElementById('cSham').textContent=sham; document.getElementById('cRosh').textContent=rosh;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Dependencies aur build output (GitHub par nahi jayega)
+node_modules/
+dist/
+.expo/
+
+# Secrets aur runtime data (PRIVATE — kabhi push nahi)
+.env
+.env.*
+!.env.example
+**/server/data.json
+
+# Personal voter roll data (public repo me NAHI dalna)
+pilot-shamaspur-bhikhari/ground/voters_part*.csv
+pilot-shamaspur-bhikhari/ground/downloads_scan_summary.json
+
+# Misc
+*.log
+.DS_Store

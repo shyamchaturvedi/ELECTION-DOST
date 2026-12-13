@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Shamaspur Survey",
+    "slug": "shamaspur-bhikhari-survey",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "shamaspur-survey",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.chunavsetu.shamaspurbhikhari"
+    },
+    "android": {
+      "package": "com.chunavsetu.shamaspurbhikhari",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      }
+    },
+    "web": { "bundler": "metro" },
+    "extra": {
+      "eas": { "projectId": "TO_BE_FILLED_AFTER_EAS_INIT" }
+    }
+  }
+}
